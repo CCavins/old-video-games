@@ -191,6 +191,7 @@ const createCliffWalkers: GameFactory = (host, saved) => {
   let result: { pct: number; ok: boolean; saved: number; last: boolean } | null = null;
   let finished = false;
   let introTerrain: Terrain | null = null;
+  let lastMx = -1, lastMy = -1;
 
   host.store.get<Progress>('progress').then((p) => {
     if (!p) return;
@@ -586,10 +587,12 @@ const createCliffWalkers: GameFactory = (host, saved) => {
     if (input.pressed('ArrowLeft')) selIdx = Math.max(0, selIdx - 1);
     if (input.pressed('ArrowDown')) selIdx = Math.min(LEVELS.length - 1, selIdx + 4);
     if (input.pressed('ArrowUp')) selIdx = Math.max(0, selIdx - 4);
+    const moved = m.x !== lastMx || m.y !== lastMy;
+    lastMx = m.x; lastMy = m.y;
     for (let i = 0; i < LEVELS.length; i++) {
       const [x, y] = tilePos(i);
       if (inRect(m.x, m.y, x, y, 72, 56)) {
-        if (m.inside) selIdx = i;
+        if (m.inside && (moved || input.clicked())) selIdx = i;
         if (input.clicked() && i <= unlocked) openIntro(i);
       }
     }

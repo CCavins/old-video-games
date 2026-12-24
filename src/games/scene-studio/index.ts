@@ -725,7 +725,7 @@ const createSceneStudio: GameFactory = (host, saved) => {
         else if (inRect(m.x, m.y, TX0 - 6, TL_Y, TW + 12, 38)) {
           stop();
           const mk = timelineMarker(m.x, m.y);
-          if (mk) { selected = mk.sel; time = mk.t0; if (mk.sel.type === 'actor') { tool = 'actions'; page = 0; } sfx.blip(); }
+          if (mk) { selected = mk.sel; time = mk.t0; if (mk.sel.type === 'actor') { tool = 'actions'; page = 0; armed = null; placeStart = null; } sfx.blip(); }
           else scrubbing = true;
         }
       }

@@ -301,6 +301,7 @@ const createKlondike: GameFactory = (host, saved) => {
             pile[hit.i] = faceUp(c);
             addScore(5);
             sfx.blip();
+            afterMove();
           }
         }
       }

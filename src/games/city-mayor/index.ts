@@ -64,7 +64,7 @@ interface Settings {
   tornado: Tornado | null;
 }
 interface SaveData {
-  v: 1; s: Settings; ter: string; net: string; b: number[][]; fires: number[][]; floods: number[][];
+  v: 1; s: Settings; ter: string; net: string; b: number[][]; fires: number[][]; floods: number[][]; bud?: Budget;
 }
 interface Budget { taxes: number; road: number; police: number; fire: number; yearEnd: boolean; prev: number }
 
@@ -937,6 +937,7 @@ const createCity: GameFactory = (host, saved) => {
     for (const [t, x, y, lvl, v] of d.b) addBld(t, x, y, lvl, v);
     for (const [i, t] of d.fires) { fire[i] = t; fires.push(i); }
     for (const [i, t] of d.floods) { flood[i] = t; floods.push(i); }
+    if (d.bud?.yearEnd) budget = d.bud;
   }
   const sv = saved as SaveData | undefined;
   if (sv && sv.v === 1) load(sv);
@@ -1434,6 +1435,7 @@ const createCity: GameFactory = (host, saved) => {
         b: [...blds.values()].map((b) => [b.t, b.x, b.y, b.lvl, b.v]),
         fires: fires.filter((i) => fire[i]).map((i) => [i, fire[i]]),
         floods: floods.filter((i) => flood[i]).map((i) => [i, flood[i]]),
+        bud: budget?.yearEnd ? budget : undefined,
       };
       return d;
     },

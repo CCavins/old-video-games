@@ -209,6 +209,10 @@ const createBrickBreaker: GameFactory = (host, saved) => {
     return { round: 1, score: 0, lives: 3, ...buildRound(1), extraAt: 20000 };
   }
   const s: State = (saved as State | undefined) ?? fresh();
+  if (!s.hits.some((h) => h > 0)) {
+    s.round++;
+    Object.assign(s, buildRound(s.round));
+  }
 
   let paddleX = 160;
   let paddleW = 32;

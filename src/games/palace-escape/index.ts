@@ -258,13 +258,6 @@ const createPalaceEscape: GameFactory = (host, saved) => {
     if (colOf(pl.x) === d.c && rowOf(pl.y) === rr && GROUNDED.includes(pl.st)) damagePlayer(1, 'crushed by falling stone');
   }
 
-  function flushDebris(): void {
-    for (const d of debris) {
-      for (let rr = rowOf(d.y) + 1; rr < rows; rr++) if (isFloor(d.c, rr)) { landDebris(d, rr); break; }
-    }
-    debris = [];
-  }
-
   function updateHazards(): void {
     for (const [k, left] of shaking) {
       if (left <= 1) {
@@ -807,12 +800,23 @@ const createPalaceEscape: GameFactory = (host, saved) => {
 
     save(): SaveData | undefined {
       if (mode !== 'play' || pl.st === 'dead' || pl.st === 'door') return undefined;
-      flushDebris();
+      const g2 = grid.map((r) => [...r]), st2 = new Set(stuck);
+      let ex2 = exitOpen;
+      for (const d of debris) {
+        for (let rr = rowOf(d.y) + 1; rr < rows; rr++) {
+          if (!isFloor(d.c, rr)) continue;
+          const t = g2[rr][d.c];
+          if (t === '^' || t === '_' || t === 'h' || t === 'L' || t === 't') g2[rr][d.c] = t === 't' ? 't' : 'r';
+          else if (isPlate(t)) st2.add(`${d.c},${rr}`);
+          else if (t === 'S') ex2 = true;
+          break;
+        }
+      }
       const grounded = GROUNDED.includes(pl.st) && pl.st !== 'hit';
       const pos = grounded && supported(pl) ? { x: pl.x, y: pl.y, dir: pl.dir } : lastSafe;
       return {
         v: 1, lvl, time, hp: Math.max(1, pl.hp), maxHp: pl.maxHp, cpMax, x: pos.x, y: pos.y, dir: pos.dir,
-        grid: grid.map((r) => r.join('')), gates, stuck: [...stuck], exitOpen, exitLift,
+        grid: g2.map((r) => r.join('')), gates, stuck: [...st2], exitOpen: ex2, exitLift,
         guards: guards.map((gd) => ({ x: gd.x, y: gd.y, dir: gd.dir, hp: gd.hp, alive: gd.alive })),
       };
     },

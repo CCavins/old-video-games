@@ -121,6 +121,24 @@ export const GAMES: GameMeta[] = [
     controls: 'Click tools on the toolbar, click the stage to place. Space: play/stop. Del: remove selected.',
     width: 640, height: 480, colors: ['#f43f5e', '#2b0712'], load: () => import('./scene-studio/index'),
   },
+  {
+    id: 'pinball', title: 'Pinball', year: '1979', genre: 'Arcade',
+    blurb: 'A classic flipper table: pop bumpers, drop targets, rollover lanes and a bonus multiplier. Three balls.',
+    controls: 'Left Shift / Z: left flipper. Right Shift / /: right flipper. Hold Down/Space: pull plunger, release to launch. T: nudge.',
+    width: 320, height: 480, colors: ['#e879f9', '#1e0b36'], load: () => import('./pinball/index'),
+  },
+  {
+    id: 'road-hopper', title: 'Road Hopper', year: '1981', genre: 'Arcade',
+    blurb: 'Hop across five lanes of traffic and a rushing river to fill every home bay before time runs out.',
+    controls: 'Arrows / WASD: hop one space.',
+    width: 224, height: 256, colors: ['#84cc16', '#0b2a12'], load: () => import('./road-hopper/index'),
+  },
+  {
+    id: 'tile-pairs', title: 'Tile Pairs', year: '1986', genre: 'Puzzle',
+    blurb: 'Clear a towering stack of carved tiles, two matching free tiles at a time. Every deal is solvable.',
+    controls: 'Click two matching free tiles to remove them. H: hint. U: undo. S: shuffle. N: new layout. G: give up.',
+    width: 640, height: 480, colors: ['#34d399', '#06261b'], load: () => import('./tile-pairs/index'),
+  },
 ];
 
 export const GENRES = ['All', 'Arcade', 'Puzzle', 'Cards', 'Strategy', 'Simulation', 'Adventure', 'Creative'] as const;

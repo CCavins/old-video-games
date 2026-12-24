@@ -217,6 +217,7 @@ const createMazeChase: GameFactory = (host, saved) => {
   }
   resetActors();
   if (!saved) playJingle();
+  else if (dotSet.size === 0) nextLevel();
 
   function playJingle(): void {
     const notes = [523, 784, 659, 784, 523, 659, 784, 1047, 988, 784, 659, 587, 523, 659, 784, 1047];

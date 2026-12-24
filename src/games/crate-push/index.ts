@@ -183,6 +183,7 @@ const createCratePush: GameFactory = (host, saved) => {
     lv = parse(LEVELS[level].map);
     s = { level, player: lv.player, boxes: lv.boxes.slice(), moves: 0, pushes: 0, facing: 0, hist: [], score };
     solvedT = -1;
+    heldDir = -1;
   }
 
   const sv = saved as (CState & { unlocked?: number }) | undefined;

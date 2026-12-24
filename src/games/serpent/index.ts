@@ -44,7 +44,7 @@ const createSerpent: GameFactory = (host, saved) => {
   function fresh(level: number, score = 0): State {
     const st: State = {
       body: [{ x: 8, y: 14 }, { x: 7, y: 14 }, { x: 6, y: 14 }],
-      dir: { x: 1, y: 0 }, food: { x: 0, y: 0 }, bonus: null, score, speed: 9 + level, walls: levelWalls(level), level, eaten: 0,
+      dir: level % 3 === 2 ? { x: 0, y: -1 } : { x: 1, y: 0 }, food: { x: 0, y: 0 }, bonus: null, score, speed: 9 + level, walls: levelWalls(level), level, eaten: 0,
     };
     st.food = freeCell(st);
     return st;
@@ -57,7 +57,7 @@ const createSerpent: GameFactory = (host, saved) => {
   function freeCell(st: State): Pt {
     let p: Pt;
     do p = { x: randInt(1, COLS - 2), y: randInt(1, ROWS - 2) };
-    while (occupied(st, p));
+    while (occupied(st, p) || (p.x === st.food.x && p.y === st.food.y));
     return p;
   }
 
