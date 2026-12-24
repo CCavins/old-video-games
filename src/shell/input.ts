@@ -5,6 +5,14 @@ const BLOCK_DEFAULT = new Set([
   'F1', 'F3', 'F5', 'F6', 'F7', 'F8', 'F9',
 ]);
 
+/** Chrome and Safari report macOS Control-click as button 0 with ctrlKey set. */
+const MAC = /Mac|iPhone|iPad|iPod/.test(navigator.platform) || /Mac OS X/.test(navigator.userAgent);
+
+function isSecondaryPointer(e: PointerEvent): boolean {
+  if (e.button === 2) return true;
+  return MAC && e.ctrlKey && e.button === 0;
+}
+
 /** Keyboard + mouse state for the active game. Coordinates are mapped into game pixels. */
 export class InputState implements Input {
   readonly mouse: Mouse = { x: 0, y: 0, down: false, rightDown: false, inside: false };
@@ -18,6 +26,8 @@ export class InputState implements Input {
   private rclick = false;
   private release = false;
   private dbl = false;
+  private secondary = false;
+  private sawPointerDown = false;
   private ac = new AbortController();
   enabled = true;
 
@@ -31,8 +41,10 @@ export class InputState implements Input {
     window.addEventListener('blur', () => this.keys.clear(), opts);
     canvas.addEventListener('pointerdown', (e) => {
       this.move(e);
-      canvas.setPointerCapture(e.pointerId);
-      if (e.button === 2) {
+      this.sawPointerDown = true;
+      try { canvas.setPointerCapture(e.pointerId); } catch { /* inactive synthetic pointer */ }
+      if (isSecondaryPointer(e)) {
+        this.secondary = true;
         this.mouse.rightDown = true;
         this.rclick = true;
       } else if (e.button === 0) {
@@ -44,18 +56,29 @@ export class InputState implements Input {
     canvas.addEventListener('pointermove', (e) => this.move(e), opts);
     canvas.addEventListener('pointerup', (e) => {
       this.move(e);
-      if (e.button === 2) this.mouse.rightDown = false;
-      else if (e.button === 0) {
+      if (this.secondary || e.button === 2) {
+        this.mouse.rightDown = false;
+        this.secondary = false;
+      } else if (e.button === 0) {
         this.mouse.down = false;
         this.release = true;
       }
+    }, opts);
+    canvas.addEventListener('pointercancel', () => {
+      this.mouse.down = this.mouse.rightDown = this.secondary = false;
     }, opts);
     canvas.addEventListener('pointerleave', () => (this.mouse.inside = false), opts);
     canvas.addEventListener('dblclick', (e) => {
       this.move(e);
       this.dbl = true;
     }, opts);
-    canvas.addEventListener('contextmenu', (e) => e.preventDefault(), opts);
+    canvas.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      this.move(e);
+      // Some browsers skip pointerdown for a context click and only fire contextmenu.
+      if (!this.sawPointerDown && !this.rclick) this.rclick = true;
+      this.sawPointerDown = false;
+    }, opts);
     canvas.addEventListener('wheel', (e) => {
       this.wheel += Math.sign(e.deltaY);
       e.preventDefault();
@@ -100,7 +123,7 @@ export class InputState implements Input {
 
   reset(): void {
     this.keys.clear();
-    this.mouse.down = this.mouse.rightDown = false;
+    this.mouse.down = this.mouse.rightDown = this.secondary = this.sawPointerDown = false;
     this.endFrame();
   }
 
