@@ -528,6 +528,38 @@ const CHAR_ART = [
   'scene/chars/sparky-jr.png',
 ];
 
+const CHAR_IDS = [
+  'masked-meteor', 'bolt-9', 'dr-sprocket', 'penny-scoop',
+  'krag', 'velvet-paw', 'boo-bixby', 'sparky-jr',
+];
+
+const ANIM_SLUGS = [
+  ['idle', 'run', 'fly', 'punch'],
+  ['idle', 'walk', 'jump', 'laser'],
+  ['idle', 'walk', 'jetpack', 'zap-ray'],
+  ['idle', 'walk', 'jump', 'photo'],
+  ['idle', 'stomp', 'leap', 'roar'],
+  ['idle', 'sneak', 'leap', 'swipe'],
+  ['idle', 'float', 'swoop', 'boo'],
+  ['idle', 'run', 'jump', 'kick'],
+];
+
+const SHEET_FRAMES = 8;
+
+function sheetPath(ch: number, anim: number): string {
+  const id = CHAR_IDS[ch];
+  const slug = ANIM_SLUGS[ch]?.[anim];
+  return id && slug ? `scene/sheets/${id}-${slug}.webp` : '';
+}
+
+function animFps(ch: number, anim: number): number {
+  const name = CHARS[ch]?.anims[anim] ?? '';
+  if (name === 'Idle') return 6;
+  if (name === 'Run') return 12;
+  if (name === 'Walk' || name === 'Sneak' || name === 'Stomp' || name === 'Float') return 9;
+  return 10;
+}
+
 export function drawCharacter(g: G, ch: number, anim: number, at: number, x: number, y: number, s: number, flip: boolean): void {
   const def = CHARS[ch];
   if (!def) return;
@@ -539,17 +571,28 @@ export function drawCharacter(g: G, ch: number, anim: number, at: number, x: num
   g.beginPath();
   g.ellipse(0, 0, 14, 3, 0, 0, Math.PI * 2);
   g.fill();
-  const img = artImage(CHAR_ART[ch] ?? '');
-  if (img) {
-    const h = 78;
-    const w = h * (img.naturalWidth / img.naturalHeight);
-    const bob = Math.sin(at * (anim === 0 ? 3 : 8)) * (anim === 0 ? 1.2 : 2.4);
-    const lean = anim === 1 || anim === 2 ? 0.06 : 0;
+  const sheet = artImage(sheetPath(ch, anim));
+  if (sheet) {
+    const fw = sheet.naturalWidth / SHEET_FRAMES;
+    const fh = sheet.naturalHeight;
+    const fi = Math.floor(Math.max(0, at) * animFps(ch, anim)) % SHEET_FRAMES;
+    const h = 86;
+    const w = h * (fw / fh);
     g.imageSmoothingEnabled = true;
-    g.translate(0, bob);
-    g.rotate(lean);
-    g.drawImage(img, -w / 2, -h, w, h);
-  } else if (def.look) drawHumanoid(g, def, def.look, anim, at);
-  else drawGhost(g, anim, at);
+    g.drawImage(sheet, fi * fw, 0, fw, fh, -w / 2, -h, w, h);
+  } else {
+    const img = artImage(CHAR_ART[ch] ?? '');
+    if (img) {
+      const h = 78;
+      const w = h * (img.naturalWidth / img.naturalHeight);
+      const bob = Math.sin(at * (anim === 0 ? 3 : 8)) * (anim === 0 ? 1.2 : 2.4);
+      const lean = anim === 1 || anim === 2 ? 0.06 : 0;
+      g.imageSmoothingEnabled = true;
+      g.translate(0, bob);
+      g.rotate(lean);
+      g.drawImage(img, -w / 2, -h, w, h);
+    } else if (def.look) drawHumanoid(g, def, def.look, anim, at);
+    else drawGhost(g, anim, at);
+  }
   g.restore();
 }
