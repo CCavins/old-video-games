@@ -1,5 +1,17 @@
+import { artImage } from '../../shared/assets';
 import { rng } from '../../shared/util';
 import { SH, SW } from './model';
+
+const BACK_ART = [
+  'scene/backdrops/city-night.webp',
+  'scene/backdrops/harbor.webp',
+  'scene/backdrops/sewer.webp',
+  'scene/backdrops/villain-lab.webp',
+  'scene/backdrops/canyon.webp',
+  'scene/backdrops/space-station.webp',
+  'scene/backdrops/forest.webp',
+  'scene/backdrops/castle.webp',
+];
 
 type G = CanvasRenderingContext2D;
 
@@ -264,6 +276,11 @@ const DRAW = [cityNight, harbor, sewer, lab, canyon, space, forest, castle];
 /** Draws backdrop `i` in stage coordinates (0..SW, 0..SH). */
 export function drawBackdrop(g: G, i: number): void {
   g.save();
-  (DRAW[i] ?? cityNight)(g);
+  const img = artImage(BACK_ART[i] ?? '');
+  if (img) {
+    g.imageSmoothingEnabled = true;
+    g.drawImage(img, 0, 0, SW, SH);
+  }
+  else (DRAW[i] ?? cityNight)(g);
   g.restore();
 }

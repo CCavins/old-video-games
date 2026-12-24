@@ -1,6 +1,6 @@
 import { GAMES, GENRES, gameById } from '../games/registry';
 import type { GameMeta } from '../shared/types';
-import { cover } from './covers';
+import { cover, fallbackCover } from './covers';
 import { icon } from './icons';
 import { Player } from './player';
 import { idb, type SaveRecord } from '../storage/db';
@@ -110,6 +110,11 @@ export class Library {
       Object.keys(localStorage).filter((k) => k.startsWith('arcade.') && k !== 'arcade.prefs').forEach((k) => localStorage.removeItem(k));
       void this.refresh();
     });
+    this.root.addEventListener('error', (e) => {
+      const img = e.target;
+      if (!(img instanceof HTMLImageElement) || !img.dataset.fallback || img.src === img.dataset.fallback) return;
+      img.src = img.dataset.fallback;
+    }, true);
     this.root.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-play]');
       if (!btn) return;
@@ -162,7 +167,11 @@ export class Library {
   }
 
   private coverFor(meta: GameMeta): string {
-    return this.thumbs.get(meta.id) ?? cover(meta);
+    return cover(meta);
+  }
+
+  private coverFallback(meta: GameMeta): string {
+    return this.thumbs.get(meta.id) ?? fallbackCover(meta);
   }
 
   private renderContinue(): void {
@@ -171,7 +180,7 @@ export class Library {
     section.hidden = recent.length === 0;
     this.continueRow.innerHTML = recent.map((m) => `
       <button class="continue-card" data-id="${m.id}" data-play="">
-        <img src="${this.coverFor(m)}" alt="" />
+        <img src="${this.coverFor(m)}" alt="" data-fallback="${this.coverFallback(m)}" />
         <span><b>${esc(m.title)}</b><small>Saved ${new Date(this.saves.get(m.id)!.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</small></span>
         <span class="continue-play">${icon('play')}</span>
       </button>`).join('');
@@ -188,7 +197,7 @@ export class Library {
       return `
         <article class="card" tabindex="0" data-id="${m.id}" style="--c1:${m.colors[0]};--c2:${m.colors[1]}">
           <button class="cover" data-play="" tabindex="-1" aria-label="Play ${esc(m.title)}">
-            <img src="${this.coverFor(m)}" alt="" loading="lazy" />
+            <img src="${this.coverFor(m)}" alt="" loading="lazy" data-fallback="${this.coverFallback(m)}" />
             ${saved ? '<span class="badge">Saved</span>' : ''}
             <span class="cover-play">${icon('play')}</span>
           </button>

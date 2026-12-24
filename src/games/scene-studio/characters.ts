@@ -1,3 +1,5 @@
+import { artImage } from '../../shared/assets';
+
 type G = CanvasRenderingContext2D;
 
 interface Look {
@@ -515,6 +517,17 @@ function drawGhost(g: G, anim: number, at: number): void {
  * Draws character `ch` standing at (x, y) (feet), facing right unless `flip`.
  * `at` is the animation clock in seconds.
  */
+const CHAR_ART = [
+  'scene/chars/masked-meteor.png',
+  'scene/chars/bolt-9.png',
+  'scene/chars/dr-sprocket.png',
+  'scene/chars/penny-scoop.png',
+  'scene/chars/krag.png',
+  'scene/chars/velvet-paw.png',
+  'scene/chars/boo-bixby.png',
+  'scene/chars/sparky-jr.png',
+];
+
 export function drawCharacter(g: G, ch: number, anim: number, at: number, x: number, y: number, s: number, flip: boolean): void {
   const def = CHARS[ch];
   if (!def) return;
@@ -526,7 +539,17 @@ export function drawCharacter(g: G, ch: number, anim: number, at: number, x: num
   g.beginPath();
   g.ellipse(0, 0, 14, 3, 0, 0, Math.PI * 2);
   g.fill();
-  if (def.look) drawHumanoid(g, def, def.look, anim, at);
+  const img = artImage(CHAR_ART[ch] ?? '');
+  if (img) {
+    const h = 78;
+    const w = h * (img.naturalWidth / img.naturalHeight);
+    const bob = Math.sin(at * (anim === 0 ? 3 : 8)) * (anim === 0 ? 1.2 : 2.4);
+    const lean = anim === 1 || anim === 2 ? 0.06 : 0;
+    g.imageSmoothingEnabled = true;
+    g.translate(0, bob);
+    g.rotate(lean);
+    g.drawImage(img, -w / 2, -h, w, h);
+  } else if (def.look) drawHumanoid(g, def, def.look, anim, at);
   else drawGhost(g, anim, at);
   g.restore();
 }

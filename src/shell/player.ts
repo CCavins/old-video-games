@@ -5,6 +5,7 @@ import { idb, type SaveRecord } from '../storage/db';
 import { getHigh, getPrefs, pushRecent, setPrefs, submitHigh, type DisplayMode } from '../storage/prefs';
 import { PIXEL_FONT } from '../shared/draw';
 import { icon } from './icons';
+import { cover, fallbackCover } from './covers';
 
 type State = 'loading' | 'title' | 'playing' | 'paused' | 'over' | 'error';
 
@@ -102,6 +103,11 @@ export class Player {
 
   private bindUi(): void {
     const signal = this.ac.signal;
+    this.root.addEventListener('error', (e) => {
+      const img = e.target;
+      if (!(img instanceof HTMLImageElement) || !img.dataset.fallback || img.src === img.dataset.fallback) return;
+      img.src = img.dataset.fallback;
+    }, true);
     this.root.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-act]');
       if (!btn) return;
@@ -258,6 +264,7 @@ export class Player {
       case 'title':
         o.innerHTML = `
           <div class="ov-card">
+            <img class="ov-art" src="${cover(m)}" alt="" data-fallback="${fallbackCover(m)}" />
             <div class="ov-kicker">${esc(m.year)} \u00b7 ${esc(m.genre)}</div>
             <h2 class="ov-title">${esc(m.title)}</h2>
             <p class="ov-blurb">${esc(m.blurb)}</p>

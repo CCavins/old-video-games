@@ -1,6 +1,7 @@
 import type { Game, GameFactory } from '../../shared/types';
 import { bevel, inRect, rect, strokeRect } from '../../shared/draw';
 import { clamp, dist, lerp } from '../../shared/util';
+import { artImage } from '../../shared/assets';
 import { BACKDROPS, drawBackdrop } from './backdrops';
 import { CHARS, drawCharacter } from './characters';
 import { BALLOON_KINDS, FX, balloonLayout, drawBalloon, drawFx, fxSize, playFx } from './comic';
@@ -125,14 +126,21 @@ const createSceneStudio: GameFactory = (host, saved) => {
     toastT = 2.8;
   }
 
+  const bgPainted: boolean[] = [];
   function bg(i: number): HTMLCanvasElement {
-    if (!bgCache[i]) {
-      const c = document.createElement('canvas');
+    const painted = !!artImage([
+      'scene/backdrops/city-night.webp', 'scene/backdrops/harbor.webp', 'scene/backdrops/sewer.webp',
+      'scene/backdrops/villain-lab.webp', 'scene/backdrops/canyon.webp', 'scene/backdrops/space-station.webp',
+      'scene/backdrops/forest.webp', 'scene/backdrops/castle.webp',
+    ][i] ?? '');
+    if (!bgCache[i] || (painted && !bgPainted[i])) {
+      const c = bgCache[i] ?? document.createElement('canvas');
       c.width = SW;
       c.height = SH;
       const cg = c.getContext('2d');
       if (cg) drawBackdrop(cg, i);
       bgCache[i] = c;
+      bgPainted[i] = painted;
     }
     return bgCache[i];
   }

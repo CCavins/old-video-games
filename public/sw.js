@@ -1,5 +1,5 @@
 // Cache-first for same-origin files so the arcade and every game played once work offline.
-const CACHE = 'classic-arcade-v1';
+const CACHE = 'classic-arcade-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './icon.svg'])).then(() => self.skipWaiting()));

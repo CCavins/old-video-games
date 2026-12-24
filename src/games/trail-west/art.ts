@@ -1,4 +1,5 @@
 import { circle, rect, text } from '../../shared/draw';
+import { artImage } from '../../shared/assets';
 import { wrap } from '../../shared/util';
 import { C, type Art } from './data';
 
@@ -42,6 +43,19 @@ function ox(g: G, x: number, y: number, f: number, light: boolean): void {
 
 /** Two oxen hitched to a covered wagon, facing left. `x` = nose of lead ox, `y` = ground line. */
 export function drawWagon(g: G, x: number, y: number, roll: number, moving: boolean): void {
+  const img = artImage('games/trail-wagon.png');
+  if (img) {
+    const h = 44;
+    const w = h * (img.naturalWidth / img.naturalHeight);
+    const bob = moving ? Math.sin(roll / 3) * 0.6 : 0;
+    g.save();
+    g.imageSmoothingEnabled = true;
+    g.translate(x + 38, y + bob);
+    g.scale(-1, 1);
+    g.drawImage(img, -w / 2, -h, w, h);
+    g.restore();
+    return;
+  }
   const f = moving ? Math.floor(roll / 6) % 2 : 0;
   ox(g, x + 4, y - 17, 1 - f, true);
   ox(g, x, y - 14, f, false);

@@ -1,5 +1,6 @@
 import type { GameMeta, Genre } from '../shared/types';
 import { PIXEL_FONT } from '../shared/draw';
+import { artUrl } from '../shared/assets';
 
 const cache = new Map<string, string>();
 const W = 320;
@@ -78,8 +79,13 @@ function wrapLines(g: CanvasRenderingContext2D, s: string, maxW: number): string
   return out;
 }
 
-/** Generated box-art style cover, used until the player has a real screenshot. */
+/** Painted cover art, with a procedural fallback if the image is missing. */
 export function cover(meta: GameMeta): string {
+  return artUrl(`covers/${meta.id}.webp`);
+}
+
+/** Procedural box art used only if a painted cover fails to load. */
+export function fallbackCover(meta: GameMeta): string {
   const hit = cache.get(meta.id);
   if (hit) return hit;
   const c = document.createElement('canvas');

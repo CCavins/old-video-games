@@ -1,4 +1,13 @@
+import { artImage } from '../../shared/assets';
+
 type G = CanvasRenderingContext2D;
+
+const PROP_ART = [
+  'scene/props/crate.png', 'scene/props/barrel.png', 'scene/props/lamppost.png', 'scene/props/car.png',
+  'scene/props/tree.png', 'scene/props/rocket.png', 'scene/props/sign.png', 'scene/props/hydrant.png',
+  'scene/props/bench.png', 'scene/props/trash-can.png', 'scene/props/cone.png', 'scene/props/mailbox.png',
+  'scene/props/treasure.png', 'scene/props/boulder.png', 'scene/props/console.png', 'scene/props/ladder.png',
+];
 
 function r(g: G, c: string, x: number, y: number, w: number, h: number): void {
   g.fillStyle = c;
@@ -161,6 +170,12 @@ export function drawProp(g: G, kind: number, x: number, y: number, s: number, fl
   g.save();
   g.translate(x, y);
   g.scale(flip ? -s : s, s);
-  def.draw(g);
+  const img = artImage(PROP_ART[kind] ?? '');
+  if (img) {
+    const h = def.h;
+    const w = Math.max(def.w, h * (img.naturalWidth / img.naturalHeight));
+    g.imageSmoothingEnabled = true;
+    g.drawImage(img, -w / 2, -h, w, h);
+  } else def.draw(g);
   g.restore();
 }

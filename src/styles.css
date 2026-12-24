@@ -200,6 +200,11 @@ h2, .section-title { font: 11px/1 var(--pixel); color: var(--muted); letter-spac
   box-shadow: 0 20px 60px #000a; color: var(--text); backdrop-filter: blur(8px);
 }
 .ov-small { width: min(400px, 92%); }
+.ov-art {
+  display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+  border-radius: 10px; margin: 0 0 14px; background: #0b0d12;
+  box-shadow: 0 10px 28px #0008;
+}
 .ov-kicker { color: var(--muted); font-size: 12px; letter-spacing: .5px; }
 .ov-title { font: 18px/1.4 var(--pixel); color: var(--accent); margin: 8px 0 12px; text-transform: none; letter-spacing: 0; }
 .ov-title.won { color: #7ee787; }
